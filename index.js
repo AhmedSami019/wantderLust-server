@@ -1,4 +1,5 @@
 const express = require('express')
+const cors = require("cors")
 const dotenv = require('dotenv')
 const { MongoClient } = require('mongodb')
 dotenv.config()
@@ -6,6 +7,9 @@ const port = process.env.PORT
 
 
 const app = express()
+
+app.use(express.json())
+app.use(cors())
 
 // ROOT ROUTE
 app.get('/', (req, res)=> {
@@ -18,9 +22,19 @@ const run = async()=> {
     const client = new MongoClient(uri);
 
     try {
+        // connect to mongodb
         await client.connect()
-        console.log('mongodb connect successfully');
-        
+
+        // database and collections
+        const db = client.db("wanderlust")
+        const destinationCollection = db.collection("destination")
+
+        app.post('/destinations', async(req, res)=> {
+            const destinationData = req.body
+            const result = await destinationCollection.insertOne(destinationData)
+            res.send(result)
+        })
+
     } catch (error) {
         console.dir(error);
     }
