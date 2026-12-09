@@ -29,6 +29,13 @@ const run = async()=> {
         const db = client.db("wanderlust")
         const destinationCollection = db.collection("destination")
 
+
+        app.get('/destinations', async(req, res)=>{
+            const query = {}
+            const destinationData = await destinationCollection.find(query).toArray()
+            res.send(destinationData)
+        })
+
         app.post('/destinations', async(req, res)=> {
             const destinationData = req.body
             const result = await destinationCollection.insertOne(destinationData)
