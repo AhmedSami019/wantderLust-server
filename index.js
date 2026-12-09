@@ -1,7 +1,7 @@
 const express = require('express')
 const cors = require("cors")
 const dotenv = require('dotenv')
-const { MongoClient } = require('mongodb')
+const { MongoClient, ObjectId } = require('mongodb')
 dotenv.config()
 const port = process.env.PORT 
 
@@ -32,8 +32,31 @@ const run = async()=> {
 
         app.get('/destinations', async(req, res)=>{
             const query = {}
-            const destinationData = await destinationCollection.find(query).toArray()
-            res.send(destinationData)
+            const result = await destinationCollection.find(query).toArray()
+            res.send(result)
+        })
+
+        app.get('/destinations/:id', async(req, res)=>{
+            const id = req.params.id
+            const query = {
+                _id : new ObjectId(id)
+            }
+            const result = await destinationCollection.findOne(query)
+            res.send(result)
+        })
+
+        app.patch('/destinations/:id', async(req, res)=>{
+            const id = req.params.id
+            const updatedData = req.body
+
+            const filter = {
+                _id : new ObjectId(id)
+            }
+            const updatedDocument = {
+                $set: updatedData
+            }
+            const result = await destinationCollection.updateOne(filter, updatedDocument)
+            res.send(result)
         })
 
         app.post('/destinations', async(req, res)=> {
