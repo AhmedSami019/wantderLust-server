@@ -137,6 +137,6 @@ const run = async () => {
 };
 run();
 
-// app.listen(port, () => {
-//   console.log(`the server is running form port : ${port}`);
-// });
+app.listen(port, () => {
+  console.log(`the server is running form port : ${port}`);
+});
