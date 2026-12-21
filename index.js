@@ -47,7 +47,7 @@ const run = async () => {
 
   try {
     // connect to mongodb
-    await client.connect();
+    // await client.connect();
 
     // database and collections
     const db = client.db("wanderlust");
@@ -137,6 +137,6 @@ const run = async () => {
 };
 run();
 
-app.listen(port, () => {
-  console.log(`the server is running form port : ${port}`);
-});
+// app.listen(port, () => {
+//   console.log(`the server is running form port : ${port}`);
+// });
