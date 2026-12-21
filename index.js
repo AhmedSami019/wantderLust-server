@@ -28,7 +28,7 @@ const verifyToken = async (req, res, next) => {
         return res.status(401).json({message: "Unauthorize"})
     }
     const JWKS = createRemoteJWKSet(
-      new URL("http://localhost:3000/api/auth/jwks"),
+      new URL(`${process.env.CLIENT_URL}/api/auth/jwks`),
     );
     const { payload } = await jwtVerify(token, JWKS);
     if(!payload){
@@ -54,7 +54,7 @@ const run = async () => {
     const destinationCollection = db.collection("destination");
     const bookingsCollection = db.collection("bookings");
 
-    app.get("/destinations", async (req, res) => {
+    app.get("/destinations", verifyToken, async (req, res) => {
       const query = {};
       const result = await destinationCollection.find(query).toArray();
       res.send(result);
@@ -69,7 +69,7 @@ const run = async () => {
       res.send(result);
     });
 
-    app.patch("/destinations/:id", async (req, res) => {
+    app.patch("/destinations/:id",verifyToken, async (req, res) => {
       const id = req.params.id;
       const updatedData = req.body;
 
@@ -86,13 +86,13 @@ const run = async () => {
       res.send(result);
     });
 
-    app.post("/destinations", async (req, res) => {
+    app.post("/destinations", verifyToken, async (req, res) => {
       const destinationData = req.body;
       const result = await destinationCollection.insertOne(destinationData);
       res.send(result);
     });
 
-    app.delete("/destinations/:id", async (req, res) => {
+    app.delete("/destinations/:id", verifyToken, async (req, res) => {
       const id = req.params.id;
       const query = {
         _id: new ObjectId(id),
@@ -103,12 +103,12 @@ const run = async () => {
 
     // bookings apis
 
-    app.get("/bookings", async (req, res) => {
+    app.get("/bookings", verifyToken, async (req, res) => {
       const query = {};
       const result = await bookingsCollection.find(query).toArray();
       res.send(result);
     });
-    app.get("/bookings/:userId", async (req, res) => {
+    app.get("/bookings/:userId", verifyToken, async (req, res) => {
       const id = req.params.userId;
       const query = {
         userId: id,
@@ -117,13 +117,13 @@ const run = async () => {
       res.send(result);
     });
 
-    app.post("/bookings", async (req, res) => {
+    app.post("/bookings", verifyToken, async (req, res) => {
       const booking = req.body;
       const result = await bookingsCollection.insertOne(booking);
       res.send(result);
     });
 
-    app.delete("/bookings/:id", async (req, res) => {
+    app.delete("/bookings/:id", verifyToken, async (req, res) => {
       const id = req.params.id;
       const query = {
         _id: new ObjectId(id),
