@@ -54,7 +54,7 @@ const run = async () => {
     const destinationCollection = db.collection("destination");
     const bookingsCollection = db.collection("bookings");
 
-    app.get("/destinations",verifyToken, async (req, res) => {
+    app.get("/destinations", async (req, res) => {
       const query = {};
       const result = await destinationCollection.find(query).toArray();
       res.send(result);
