@@ -32,11 +32,13 @@ const verifyToken = async (req, res, next) => {
     );
     const { payload } = await jwtVerify(token, JWKS);
     if(!payload){
-        return res.statue(403).json({message: "Forbidden"})
+        return res.status(403).json({message: "Forbidden"})
     }
     next();
   } catch (error) {
-    console.error("Token validation failed:", error);
+    return res.status(401).json({
+    message: "Invalid or expired token",
+  });
   }
 };
 
@@ -137,6 +139,8 @@ const run = async () => {
 };
 run();
 
-app.listen(port, () => {
-  console.log(`the server is running form port : ${port}`);
-});
+// app.listen(port, () => {
+//   console.log(`the server is running form port : ${port}`);
+// });
+
+module.exports = app
