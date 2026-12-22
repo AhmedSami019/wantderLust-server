@@ -23,22 +23,24 @@ const verifyToken = async (req, res, next) => {
     if (!headers) {
       return res.status(401).json({ message: "Unauthorize" });
     }
-    const token = headers.split(" ")[1];
-    if(!token){
-        return res.status(401).json({message: "Unauthorize"})
+    const token = headers?.split(" ")[1];
+    if (!token) {
+      return res.status(401).json({ message: "Unauthorize" });
     }
     const JWKS = createRemoteJWKSet(
       new URL(`${process.env.CLIENT_URL}/api/auth/jwks`),
     );
     const { payload } = await jwtVerify(token, JWKS);
-    if(!payload){
-        return res.status(403).json({message: "Forbidden"})
+    if (!payload) {
+      return res.status(403).json({ message: "Forbidden" });
     }
+    console.log(headers, "   token  ", token, payload);
+
     next();
   } catch (error) {
     return res.status(401).json({
-    message: "Invalid or expired token",
-  });
+      message: "Invalid or expired token",
+    });
   }
 };
 
@@ -56,7 +58,7 @@ const run = async () => {
     const destinationCollection = db.collection("destination");
     const bookingsCollection = db.collection("bookings");
 
-    app.get("/destinations", async (req, res) => {
+    app.get("/destinations", verifyToken, async (req, res) => {
       const query = {};
       const result = await destinationCollection.find(query).toArray();
       res.send(result);
@@ -71,7 +73,7 @@ const run = async () => {
       res.send(result);
     });
 
-    app.patch("/destinations/:id",verifyToken, async (req, res) => {
+    app.patch("/destinations/:id", verifyToken, async (req, res) => {
       const id = req.params.id;
       const updatedData = req.body;
 
